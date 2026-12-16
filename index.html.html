@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#3b2113" />
+  <title>Simulatore Tonalità Cioccolato</title>
+  <style>
+    :root {
+      --bg: #f6f1eb;
+      --card: #ffffff;
+      --text: #2c1810;
+      --muted: #6e5347;
+      --border: #e5d8cc;
+      --accent: #5c3317;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.4;
+    }
+    .container {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 1.35rem;
+      margin: 0 0 4px;
+      color: var(--text);
+    }
+    .subtitle {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 0;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(44, 24, 16, 0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .preview-box {
+      position: relative;
+      height: 150px;
+      border-radius: 14px;
+      transition: background-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+      box-shadow: inset 0 -45px 60px rgba(0,0,0,0.22), inset 0 2px 6px rgba(255,255,255,0.25);
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .chocolate-bars {
+      position: absolute;
+      inset: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      gap: 6px;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+    .bar-square {
+      border-radius: 6px;
+      border-top: 2px solid rgba(255,255,255,0.35);
+      border-left: 2px solid rgba(255,255,255,0.25);
+      border-bottom: 2px solid rgba(0,0,0,0.35);
+      border-right: 2px solid rgba(0,0,0,0.25);
+    }
+    .preview-info {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      color: #fff;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.65);
+    }
+    .choc-type {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .choc-desc {
+      font-size: 0.78rem;
+      opacity: 0.92;
+    }
+    .hex-badge {
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.2);
+      cursor: pointer;
+    }
+    .control-group {
+      margin-bottom: 14px;
+    }
+    .control-group:last-child { margin-bottom: 0; }
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .val-pill {
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+    .roast-btns {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .roast-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .roast-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .preset-item {
+      text-align: center;
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #faf7f4;
+    }
+    .preset-item:active { transform: scale(0.96); }
+    .swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      margin: 0 auto 5px;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+    .preset-name {
+      font-size: 0.72rem;
+      font-weight: 600;
+      display: block;
+    }
+    .preset-sub {
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+    .upload-area {
+      border: 2px dashed #cbb8a7;
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      background: #faf7f4;
+      cursor: pointer;
+      display: block;
+    }
+    .upload-area input { display: none; }
+    .upload-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .upload-hint {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    #photoContainer {
+      display: none;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .canvas-wrapper {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+    }
+    #photoCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 240px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+    .remove-photo-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(44, 24, 16, 0.78);
+      backdrop-filter: blur(4px);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      transition: transform 0.15s, background 0.15s;
+      z-index: 5;
+    }
+    .remove-photo-btn:hover {
+      background: rgba(185, 28, 28, 0.9);
+      transform: scale(1.08);
+    }
+    .remove-photo-btn:active {
+      transform: scale(0.94);
+    }
+    .sample-hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #2c1810;
+      color: #fff;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Simulatore Tonalità Cioccolato</h1>
+      <p class="subtitle">Regola ingredienti o analizza una foto</p>
+    </header>
+
+    <div class="card">
+      <div class="preview-box" id="previewBox">
+        <div class="chocolate-bars">
+          <div class="bar-square"></div><div class="bar-square"></div><div class="bar-square"></div><div class="bar-square"></div>
+          <div class="bar-square"></div><div class="bar-square"></div><div class="bar-square"></div><div class="bar-square"></div>
+        </div>
+        <div class="preview-info">
+          <div>
+            <div class="choc-type" id="chocType">Cioccolato al Latte</div>
+            <div class="choc-desc" id="chocSummary">Cacao 40% · Latte 25% · Burro 20%</div>
+          </div>
+          <div class="hex-badge" id="hexBadge" title="Tocca per copiare">#6B3E26</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="control-group">
+        <div class="control-header">
+          <span>Massa di Cacao</span>
+          <span class="val-pill" id="cocoaVal">40%</span>
+        </div>
+        <input type="range" id="cocoaSlider" min="0" max="100" value="40" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Latte in Polvere / Solidi del Latte</span>
+          <span class="val-pill" id="milkVal">25%</span>
+        </div>
+        <input type="range" id="milkSlider" min="0" max="60" value="25" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Burro di Cacao Extra</span>
+          <span class="val-pill" id="butterVal">20%</span>
+        </div>
+        <input type="range" id="butterSlider" min="0" max="50" value="20" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span>Grado di Tostatura</span>
+          <span class="val-pill" id="roastVal">Media</span>
+        </div>
+        <div class="roast-btns">
+          <button type="button" class="roast-btn" data-roast="light">Leggera</button>
+          <button type="button" class="roast-btn active" data-roast="medium">Media</button>
+          <button type="button" class="roast-btn" data-roast="dark">Intensa</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Gradazioni Classiche</div>
+      <div class="presets">
+        <div class="preset-item" onclick="applyPreset(85, 0, 10, 'dark')">
+          <div class="swatch" style="background:#261209;"></div>
+          <span class="preset-name">Extra Fondente</span>
+          <span class="preset-sub">85% Cacao</span>
+        </div>
+        <div class="preset-item" onclick="applyPreset(60, 5, 15, 'medium')">
+          <div class="swatch" style="background:#422111;"></div>
+          <span class="preset-name">Fondente</span>
+          <span class="preset-sub">60% Cacao</span>
+        </div>
+        <div class="preset-item" onclick="applyPreset(35, 25, 20, 'medium')">
+          <div class="swatch" style="background:#734227;"></div>
+          <span class="preset-name">Al Latte</span>
+          <span class="preset-sub">35% Cacao</span>
+        </div>
+        <div class="preset-item" onclick="applyPreset(0, 30, 35, 'light')">
+          <div class="swatch" style="background:#efe2c6;"></div>
+          <span class="preset-name">Bianco</span>
+          <span class="preset-sub">0% Cacao</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Analizza da Foto</div>
+      <label class="upload-area" id="uploadArea">
+        <input type="file" id="photoInput" accept="image/*" />
+        <div class="upload-label">Carica o scatta una foto</div>
+        <div class="upload-hint">Tocca un punto della foto per stimare le percentuali</div>
+      </label>
+      <div id="photoContainer">
+        <div class="canvas-wrapper">
+          <canvas id="photoCanvas"></canvas>
+          <button type="button" class="remove-photo-btn" id="removePhotoBtn" title="Rimuovi foto" aria-label="Rimuovi foto">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="sample-hint" id="sampleStatus">Tocca direttamente sul cioccolato nella foto</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Codice HEX copiato!</div>
+
+  <script>
+    const cocoaSlider = document.getElementById('cocoaSlider');
+    const milkSlider = document.getElementById('milkSlider');
+    const butterSlider = document.getElementById('butterSlider');
+    const roastBtns = document.querySelectorAll('.roast-btn');
+
+    const cocoaVal = document.getElementById('cocoaVal');
+    const milkVal = document.getElementById('milkVal');
+    const butterVal = document.getElementById('butterVal');
+    const roastVal = document.getElementById('roastVal');
+
+    const previewBox = document.getElementById('previewBox');
+    const chocType = document.getElementById('chocType');
+    const chocSummary = document.getElementById('chocSummary');
+    const hexBadge = document.getElementById('hexBadge');
+    const toast = document.getElementById('toast');
+
+    let currentRoast = 'medium';
+    let loadedImage = null;
+
+    const roastLabels = { light: 'Leggera', medium: 'Media', dark: 'Intensa' };
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(x => Math.round(clamp(x, 0, 255)).toString(16).padStart(2, '0')).join('').toUpperCase();
+    }
+
+    function rgbToLab(r, g, b) {
+      let rr = r / 255, gg = g / 255, bb = b / 255;
+      rr = rr > 0.04045 ? Math.pow((rr + 0.055) / 1.055, 2.4) : rr / 12.92;
+      gg = gg > 0.04045 ? Math.pow((gg + 0.055) / 1.055, 2.4) : gg / 12.92;
+      bb = bb > 0.04045 ? Math.pow((bb + 0.055) / 1.055, 2.4) : bb / 12.92;
+
+      let x = (rr * 0.4124 + gg * 0.3576 + bb * 0.1805) / 0.95047;
+      let y = (rr * 0.2126 + gg * 0.7152 + bb * 0.0722) / 1.00000;
+      let z = (rr * 0.0193 + gg * 0.1192 + bb * 0.9505) / 1.08883;
+
+      x = x > 0.008856 ? Math.cbrt(x) : (7.787 * x) + 16 / 116;
+      y = y > 0.008856 ? Math.cbrt(y) : (7.787 * y) + 16 / 116;
+      z = z > 0.008856 ? Math.cbrt(z) : (7.787 * z) + 16 / 116;
+
+      return {
+        L: (116 * y) - 16,
+        a: 500 * (x - y),
+        b: 200 * (y - z)
+      };
+    }
+
+    function computeColor(cocoa, milk, butter, roast) {
+      const cRatio = Math.pow(cocoa / 100, 0.78);
+      const mRatio = milk / 60;
+      const bRatio = butter / 50;
+
+      let r = 243 - cRatio * 207;
+      let g = 230 - cRatio * 214;
+      let b = 198 - cRatio * 190;
+
+      r += mRatio * (1 - cRatio * 0.45) * 48;
+      g += mRatio * (1 - cRatio * 0.45) * 42;
+      b += mRatio * (1 - cRatio * 0.45) * 34;
+
+      r += bRatio * 14;
+      g += bRatio * 12;
+      b += bRatio * 6;
+
+      if (roast === 'light') {
+        r += 14 * cRatio;
+        g += 6 * cRatio;
+        b += 2 * cRatio;
+      } else if (roast === 'dark') {
+        r -= 14 * cRatio;
+        g -= 11 * cRatio;
+        b -= 7 * cRatio;
+      }
+
+      return {
+        r: Math.round(clamp(r, 18, 248)),
+        g: Math.round(clamp(g, 8, 240)),
+        b: Math.round(clamp(b, 4, 215))
+      };
+    }
+
+    // Tabella pre-calcolata nello spazio CIE Lab per inverse color matching ad alta precisione
+    const colorLookup = [];
+    (function buildLookup() {
+      const roasts = ['light', 'medium', 'dark'];
+      for (let cocoa = 0; cocoa <= 100; cocoa += 2) {
+        const maxMilk = cocoa === 0 ? 45 : (cocoa > 70 ? 10 : 60);
+        for (let milk = 0; milk <= maxMilk; milk += 5) {
+          for (let butter = 5; butter <= 40; butter += 5) {
+            for (const roast of roasts) {
+              const rgb = computeColor(cocoa, milk, butter, roast);
+              const lab = rgbToLab(rgb.r, rgb.g, rgb.b);
+              colorLookup.push({ cocoa, milk, butter, roast, lab });
+            }
+          }
+        }
+      }
+    })();
+
+    function findBestRecipe(r, g, b) {
+      const targetLab = rgbToLab(r, g, b);
+      let best = colorLookup[0];
+      let minScore = Infinity;
+
+      for (let i = 0; i < colorLookup.length; i++) {
+        const entry = colorLookup[i];
+        const dL = targetLab.L - entry.lab.L;
+        const da = targetLab.a - entry.lab.a;
+        const db = targetLab.b - entry.lab.b;
+        const deltaE2 = dL * dL + da * da + db * db;
+
+        // Leggero bias verso combinazioni realistiche di cioccolato
+        let penalty = 0;
+        if (entry.cocoa >= 75 && entry.milk > 0) penalty += 18;
+        if (entry.cocoa === 0 && entry.milk < 15) penalty += 15;
+        if (entry.cocoa >= 25 && entry.cocoa <= 45 && entry.milk < 10) penalty += 10;
+
+        const score = deltaE2 + penalty;
+        if (score < minScore) {
+          minScore = score;
+          best = entry;
+        }
+      }
+
+      // Raffinamento fine attorno al miglior candidato (+/- 2% cacao)
+      let refined = best;
+      for (let c = Math.max(0, best.cocoa - 2); c <= Math.min(100, best.cocoa + 2); c++) {
+        const rgb = computeColor(c, best.milk, best.butter, best.roast);
+        const lab = rgbToLab(rgb.r, rgb.g, rgb.b);
+        const dL = targetLab.L - lab.L;
+        const da = targetLab.a - lab.a;
+        const db = targetLab.b - lab.b;
+        const d2 = dL * dL + da * da + db * db;
+        if (d2 < minScore) {
+          minScore = d2;
+          refined = { cocoa: c, milk: best.milk, butter: best.butter, roast: best.roast };
+        }
+      }
+
+      return refined;
+    }
+
+    function getCategory(cocoa, milk) {
+      if (cocoa === 0) return 'Cioccolato Bianco';
+      if (cocoa >= 80) return 'Extra Fondente';
+      if (cocoa >= 55 && milk <= 8) return 'Cioccolato Fondente';
+      if (cocoa >= 45 && milk > 8) return 'Fondente al Latte';
+      if (cocoa >= 25) return 'Cioccolato al Latte';
+      return 'Cioccolato Chiaro / Cremoso';
+    }
+
+    function updateUI() {
+      const cocoa = parseInt(cocoaSlider.value, 10);
+      const milk = parseInt(milkSlider.value, 10);
+      const butter = parseInt(butterSlider.value, 10);
+
+      cocoaVal.textContent = cocoa + '%';
+      milkVal.textContent = milk + '%';
+      butterVal.textContent = butter + '%';
+      roastVal.textContent = roastLabels[currentRoast];
+
+      const { r, g, b } = computeColor(cocoa, milk, butter, currentRoast);
+      const hex = rgbToHex(r, g, b);
+
+      previewBox.style.backgroundColor = hex;
+      hexBadge.textContent = hex;
+      chocType.textContent = getCategory(cocoa, milk);
+      chocSummary.textContent = `Cacao ${cocoa}% · Latte ${milk}% · Burro ${butter}%`;
+    }
+
+    roastBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        roastBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRoast = btn.dataset.roast;
+        updateUI();
+      });
+    });
+
+    [cocoaSlider, milkSlider, butterSlider].forEach(el => {
+      el.addEventListener('input', updateUI);
+    });
+
+    function applyPreset(cocoa, milk, butter, roast) {
+      cocoaSlider.value = cocoa;
+      milkSlider.value = milk;
+      butterSlider.value = butter;
+      currentRoast = roast;
+      roastBtns.forEach(b => b.classList.toggle('active', b.dataset.roast === roast));
+      updateUI();
+    }
+
+    hexBadge.addEventListener('click', () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(hexBadge.textContent);
+      }
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    });
+
+    // Photo Analysis & Removal
+    const photoInput = document.getElementById('photoInput');
+    const photoContainer = document.getElementById('photoContainer');
+    const photoCanvas = document.getElementById('photoCanvas');
+    const removePhotoBtn = document.getElementById('removePhotoBtn');
+    const sampleStatus = document.getElementById('sampleStatus');
+    const ctx = photoCanvas.getContext('2d');
+
+    function redrawBaseImage() {
+      if (!loadedImage) return;
+      ctx.clearRect(0, 0, photoCanvas.width, photoCanvas.height);
+      ctx.drawImage(loadedImage, 0, 0, photoCanvas.width, photoCanvas.height);
+    }
+
+    function drawCrosshair(x, y, hex) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, 10, 0, Math.PI * 2);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 12, 0, Math.PI * 2);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(0,0,0,0.6)';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = hex;
+      ctx.fill();
+      ctx.restore();
+    }
+
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          loadedImage = img;
+          const maxW = 460;
+          const scale = Math.min(1, maxW / img.width);
+          photoCanvas.width = Math.round(img.width * scale);
+          photoCanvas.height = Math.round(img.height * scale);
+          redrawBaseImage();
+          photoContainer.style.display = 'block';
+          analyzePixel(Math.floor(photoCanvas.width / 2), Math.floor(photoCanvas.height / 2));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    removePhotoBtn.addEventListener('click', () => {
+      loadedImage = null;
+      photoInput.value = '';
+      ctx.clearRect(0, 0, photoCanvas.width, photoCanvas.height);
+      photoContainer.style.display = 'none';
+      sampleStatus.textContent = 'Tocca direttamente sul cioccolato nella foto';
+    });
+
+    function analyzePixel(x, y) {
+      if (!loadedImage) return;
+      redrawBaseImage();
+
+      // Campionamento 7x7 con filtro anti-riflesso (scarta i pixel più chiari/speculari)
+      const radius = 3;
+      const patchSize = radius * 2 + 1;
+      const sx = clamp(x - radius, 0, Math.max(0, photoCanvas.width - patchSize));
+      const sy = clamp(y - radius, 0, Math.max(0, photoCanvas.height - patchSize));
+      const w = Math.min(patchSize, photoCanvas.width);
+      const h = Math.min(patchSize, photoCanvas.height);
+      const data = ctx.getImageData(sx, sy, w, h).data;
+
+      const pixels = [];
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        pixels.push({ r, g, b, lum });
+      }
+
+      pixels.sort((a, b) => a.lum - b.lum);
+      // Prende i pixel centrali (dal 15° al 75° percentile) per ignorare luci riflesse e micro-ombre
+      const start = Math.floor(pixels.length * 0.15);
+      const end = Math.max(start + 1, Math.ceil(pixels.length * 0.75));
+
+      let r = 0, g = 0, b = 0, count = 0;
+      for (let i = start; i < end; i++) {
+        r += pixels[i].r;
+        g += pixels[i].g;
+        b += pixels[i].b;
+        count++;
+      }
+      r = Math.round(r / count);
+      g = Math.round(g / count);
+      b = Math.round(b / count);
+
+      const sampledHex = rgbToHex(r, g, b);
+      const match = findBestRecipe(r, g, b);
+
+      applyPreset(match.cocoa, match.milk, match.butter, match.roast);
+      drawCrosshair(x, y, sampledHex);
+      sampleStatus.textContent = `Campionato ${sampledHex} → Cacao ${match.cocoa}% · Latte ${match.milk}% (${roastLabels[match.roast]})`;
+    }
+
+    photoCanvas.addEventListener('click', (e) => {
+      const rect = photoCanvas.getBoundingClientRect();
+      const scaleX = photoCanvas.width / rect.width;
+      const scaleY = photoCanvas.height / rect.height;
+      const x = Math.floor((e.clientX - rect.left) * scaleX);
+      const y = Math.floor((e.clientY - rect.top) * scaleY);
+      analyzePixel(x, y);
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
